@@ -55,7 +55,7 @@ function Admin(){
   }),[])
   async function login(e:FormEvent<HTMLFormElement>){
     e.preventDefault();const f=new FormData(e.currentTarget)
-    try{await signInWithEmailAndPassword(auth,String(f.get('email')),String(f.get('password')))}catch{setError('Sign-in failed. Check your email, password and connection.')}
+    try{await signInWithEmailAndPassword(auth,String(f.get('email')),String(f.get('password')))}catch(x){setError('Sign-in failed: '+(x as {code?:string}).code)}
   }
   if(!user)return <form onSubmit={login} className="max-w-sm mx-auto p-6 grid gap-3"><h1 className="text-3xl">Staff sign in</h1>
     <input name="email" type="email" placeholder="Email" className="in" required/><input name="password" type="password" placeholder="Password" className="in" required/>
