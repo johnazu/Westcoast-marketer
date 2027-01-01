@@ -1,0 +1,28 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{db}/documents {
+  function role() { return request.auth != null && exists(/databases/$(db)/documents/users/$(request.auth.uid)) ? get(/databases/$(db)/documents/users/$(request.auth.uid)).data.role : 'none'; }
+  match /users/{id} { allow read: if request.auth != null && request.auth.uid == id; }
+  match /vehicles/{id} {
+   allow read: if resource.data.status == 'Available' || role() in ['owner','sales','marketing'];
+   allow create: if role() == 'owner' || (role() == 'sales' && request.resource.data.status != 'Sold');
+   allow update: if role() == 'owner' || (role() == 'sales' && resource.data.status != 'Sold' && request.resource.data.status != 'Sold'
+     && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['price','rentalRate']));
+  }
+  match /approvals/{id} {
+   allow read: if role() in ['owner','sales','marketing'];
+   allow create: if role() in ['owner','sales','marketing'] && request.resource.data.status == 'Pending' && request.resource.data.createdBy == request.auth.uid;
+   allow update: if (role() == 'owner' && resource.data.status == 'Pending' && request.resource.data.status in ['Approved','Rejected']
+       && request.resource.data.decidedBy == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','decidedBy','decidedAt']))
+     || (role() in ['owner','marketing'] && resource.data.type == 'post' && resource.data.status == 'Approved' && request.resource.data.status == 'Published'
+       && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']));
+  }
+  match /activity_logs/{id} {
+   allow read: if role() == 'owner';
+   allow create: if role() in ['owner','sales','marketing'] && request.resource.data.actor == request.auth.uid;
+  }
+  match /sales/{id} { allow read, create: if role() == 'owner'; }
+  match /rentals/{id} { allow read, create, update: if role() in ['owner','sales']; }
+  match /leads/{id} { allow read, create, update: if role() in ['owner','sales']; }
+ }
+}
