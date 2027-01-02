@@ -61,7 +61,7 @@ function Admin(){
     <input name="email" type="email" placeholder="Email" className="in" required/><input name="password" type="password" placeholder="Password" className="in" required/>
     <button className="btn">Sign in</button><p role="alert">{error}</p></form>
   if(!role)return <p className="p-6">Loading…</p>
-  if(role==='none')return <p className="p-6">This account has no staff role. Ask the owner to add one. <button className="underline" onClick={()=>signOut(auth)}>Sign out</button></p>
+  if(role==='none')return <p className="p-6">This account has no staff role. Create users / {user.uid} with field role = owner, in project {db.app.options.projectId}. <button className="underline" onClick={()=>signOut(auth)}>Sign out</button></p>
   return <Panel role={role}/>
 }
 
